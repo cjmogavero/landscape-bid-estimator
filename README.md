@@ -1,19 +1,29 @@
 # Landscape Bid Estimator
 
-A local prototype for preparing landscape bids and comparing nursery quotes by total delivered cost.
+**[Open the calculator](https://cjmogavero.github.io/landscape-bid-estimator/)** · Runs in your browser with no sign-in or installation.
 
-## Intended capabilities
+A lower price per tree can turn into a higher bill once the truck arrives. Compare two nursery quotes, see where the cheaper supplier changes, and calculate a bid that covers your other costs and target profit margin.
 
-- Build an estimate from quantities and unit prices, with overhead and a target profit margin.
-- Flag incomplete cost lines before calculating an estimate.
-- Compare nursery quotes side by side, including delivery costs.
+## Try the sample job
 
-The goal is to help landscape estimators organize pricing inputs and compare supplier costs. Review all inputs against supplier quotes and bid documents before relying on an estimate.
+The example uses fictional quotes. Nursery A charges $42 per tree plus $180 for delivery. Nursery B charges $48 with delivery included. Change just the quantity to see the decision flip.
 
-## Project status
+| Trees | A delivered | B delivered | Lower cost |
+| ---: | ---: | ---: | --- |
+| 20 | $1,020 | $960 | B by $60 |
+| 30 | $1,440 | $1,440 | Tie |
+| 40 | $1,860 | $1,920 | A by $60 |
 
-This repository currently contains project documentation only; it does not include an executable application, sample data, or setup instructions. The capabilities above describe the prototype's intended scope and should not be read as a claim that a runnable estimating tool is available here.
+## How pricing works
 
-## Product direction
+Add labor, overhead, and other job costs to the lower delivered quote. Divide that total by one minus the target margin expressed as a decimal. The calculator rounds the bid up to a whole cent.
 
-The prototype was developed with AI assistance. The maintainer directed product decisions about which costs an estimator needs to capture and how worksheets should surface missing information.
+For 20 trees, $960 in materials plus $240 in other costs gives a $1,200 job cost. A 20% margin requires a **$1,500 bid**. Adding 20% to cost would produce $1,440 and a margin of only 16.7%.
+
+## Scope and implementation
+
+- Assumes equivalent trees, a fixed fee per delivery, and constant unit prices. Verify supplier terms and enter taxes or additional charges yourself.
+- Enter zero for included delivery. Clearing a required field hides the estimate until the input is valid.
+- Download [index.html](./index.html) and open it locally to work offline. The HTML, CSS, and JavaScript are self-contained. Inputs stay in the browser.
+
+I defined the pricing inputs and the missing-cost checks. I used AI assistance to build the calculator and check the arithmetic. The calculations run locally without an AI service.
