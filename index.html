@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landscape Bid Estimator · Charles Mogavero</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#143d33;background:#f6f6ef;font:16px/1.5 system-ui,sans-serif}
+main{width:min(960px,92%);margin:4vh auto}header,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{border-bottom:1px solid #cbd5ca;padding-bottom:15px}header b,small{font:bold 12px monospace;letter-spacing:.1em;text-transform:uppercase}
+button{background:transparent;border:1px solid #90a399;border-radius:30px;padding:9px 16px;cursor:pointer;color:inherit;font-weight:600}button:hover{background:#e0edde}
+h1,h2,p{margin:0}h1{font:normal clamp(34px,5vw,56px)/1.1 Georgia;letter-spacing:-.04em;margin:30px 0 10px}
+form{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin:26px 0}
+section,article{padding:clamp(18px,3vw,32px);border-radius:18px}
+section{background:white;border:1px solid #dce3d9}article{background:#123e34;color:#fff}
+h2{font:normal 25px Georgia;margin-bottom:18px}
+label{font-size:14px;font-weight:550;display:block;flex:1;min-width:0}
+input{font:inherit;font-size:17px;font-variant-numeric:tabular-nums;width:100%;padding:10px;border:1px solid #b6c7bc;border-radius:7px;margin:5px 0 14px;color:inherit}
+input:focus-visible,button:focus-visible{outline:3px solid #388566}
+hr{border:0;border-top:1px solid #dce3d9;margin:6px 0 16px}
+article small,article strong{color:#d8fc9f}strong{display:block;font:normal 36px Georgia;margin:10px 0 6px;overflow-wrap:anywhere}
+article .row{margin-top:20px;font-size:15px;flex-wrap:wrap}
+meter{display:block;width:100%;height:14px;accent-color:#d8fc9f}
+#detail{margin-top:24px;padding-top:18px;border-top:1px solid #ffffff40;font-size:15px}
+footer,details{font-size:14px}footer{margin:28px 0;flex-wrap:wrap}summary{cursor:pointer;font-weight:600}details p{margin:10px 0}a{color:inherit}
+@media(max-width:720px){form{grid-template-columns:1fr}header b{font-size:11px}}
+</style>
+<main>
+<header><b>Landscape Bid Estimator</b><button type="reset" form="bid">Reset example</button></header>
+<h1>Which nursery costs less?</h1>
+<p>Compare two quotes including delivery, then price the job at your target margin.</p>
+<form id="bid" autocomplete="off">
+<section>
+<h2>Project inputs</h2>
+<label>Number of trees<input type="number" required min="1" max="100000" value="20"></label>
+<div class="row"><label>A · Price per tree ($)<input type="number" required min="0" step=".01" value="42"></label>
+<label>A · Delivery ($)<input type="number" required min="0" step=".01" value="180"></label></div>
+<div class="row"><label>B · Price per tree ($)<input type="number" required min="0" step=".01" value="48"></label>
+<label>B · Delivery ($)<input type="number" required min="0" step=".01" value="0"></label></div>
+<hr>
+<div class="row"><label>Other job costs ($)<input type="number" required min="0" step=".01" value="240"></label>
+<label>Target margin (%)<input type="number" required min="0" max="99" step=".01" value="20"></label></div>
+</section>
+<article aria-live="polite" aria-atomic="true">
+<small>Delivered cost · USD</small>
+<strong id="winner"></strong><p id="difference"></p>
+<div id="results">
+<div class="row">Nursery A <b id="first"></b></div><meter aria-label="A relative cost" min="0" max="1"></meter>
+<div class="row">Nursery B <b id="second"></b></div><meter aria-label="B relative cost" min="0" max="1"></meter>
+<p id="detail"></p>
+<div class="row"><small>Suggested bid</small></div>
+<strong id="price"></strong><p id="profit"></p>
+</div>
+</article>
+</form>
+<details><summary>How the estimate works</summary>
+<p>Each nursery charges a fixed delivery fee plus a price per tree. Enter zero for included delivery. Other costs can include labor, overhead and applicable taxes. The example uses fictional quotes.</p>
+<p>Bid = (lower delivered cost + other costs) ÷ (1 − margin as a decimal), rounded up to the next cent when necessary. Margin is a share of the selling price. Profit here covers only the costs entered. Verify actual quotes before bidding.</p>
+</details>
+<footer>Charles Mogavero <a href="https://github.com/cjmogavero/landscape-bid-estimator">View source on GitHub ↗</a></footer>
+</main>
+<script>
+function estimate(q,a,da,b,db,other,margin) {
+  // Amounts are cents. Margin is in hundredths of a percent.
+  const A=q*a+da, B=q*b+db;
+  const cost=Math.min(A,B)+other;
+  const bid=Number((BigInt(cost)*10000n+BigInt(9999-margin))/BigInt(10000-margin));
+  const cross=(db-da)/(a-b);
+  let note;
+  if(a===b && da===db) note='Both quotes are identical at every quantity.';
+  else if(a===b || cross<1) note='Nursery '+(A<B?'A':'B')+' costs less at every positive quantity.';
+  else if(Number.isInteger(cross)) note='The quotes tie at '+cross+(cross===1?' tree.':' trees.')+' Above that, '+(a<b?'A':'B')+' costs less.';
+  else note='At '+Math.ceil(cross)+' trees, '+(a<b?'A':'B')+' becomes the cheaper option.';
+  return {A,B,bid,profit:bid-cost,note};
+}
+const id=name=>document.getElementById(name);
+const money=cents=>(cents/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+const fields=[...document.querySelectorAll('input')];
+fields.slice(1,6).forEach(field=>field.max='1000000');
+function render(){
+  const invalid=fields.find(field=>!field.validity.valid);
+  id('results').hidden=!!invalid;
+  if(invalid){
+    id('winner').textContent='Check your inputs';
+    id('difference').textContent=invalid.labels[0].textContent+' — '+invalid.validationMessage;
+    return;
+  }
+  const {A,B,bid,profit,note}=estimate(...fields.map((f,i)=>Math.round(f.valueAsNumber*(i?100:1))));
+  id('winner').textContent=A===B?'Equal cost':'Choose nursery '+(A<B?'A':'B');
+  id('difference').textContent=A===B?'Both suppliers have the same delivered cost.':'You save '+money(Math.abs(A-B))+' including delivery.';
+  id('first').textContent=money(A);
+  id('second').textContent=money(B);
+  document.querySelectorAll('meter').forEach((bar,i)=>bar.value=(i?B:A)/Math.max(1,A,B));
+  id('detail').textContent=note;
+  id('price').textContent=money(bid);
+  id('profit').textContent=money(profit)+' estimated profit';
+}
+id('bid').oninput=render;
+id('bid').onreset=()=>requestAnimationFrame(render);
+id('bid').onsubmit=event=>event.preventDefault();
+render();
+</script>
+</html>
