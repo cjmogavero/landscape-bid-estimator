@@ -27,3 +27,8 @@ For 20 trees, $960 in materials plus $240 in other costs gives a $1,200 job cost
 - Download [index.html](./index.html) and open it locally to work offline. The HTML, CSS, and JavaScript are self-contained. Inputs stay in the browser.
 
 I defined the pricing inputs and the missing-cost checks. I used AI assistance to build the calculator and check the arithmetic. The calculations run locally without an AI service.
+
+## Automated tests
+
+Run `node --test estimate.test.cjs` with Node.js 20 or later from the repository folder. No packages are required. [Six tests](./estimate.test.cjs) exercise the actual calculator script, including whole and fractional break-even quantities, identical prices, reversed suppliers, cent rounding across 42 cost and margin combinations, and recovery after an invalid input.
+
